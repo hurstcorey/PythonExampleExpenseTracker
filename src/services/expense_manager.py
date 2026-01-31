@@ -10,7 +10,7 @@ LEARNING CONCEPTS COVERED:
 """
 
 from datetime import datetime
-from typing import List, Optional, Dict
+from typing import Any, List, Optional, Dict
 from src.models.expense import Expense, Category
 from src.storage.file_handler import FileHandler
 
@@ -175,7 +175,7 @@ class ExpenseManager:
         
         return dict(sorted(spending.items(), key=lambda x: x[1], reverse=True))
     
-    def get_monthly_summary(self, year: int, month: int) -> Dict[str, any]:
+    def get_monthly_summary(self, year: int, month: int) -> Dict[str, Any]:
         """
         Get a summary for a specific month.
         
