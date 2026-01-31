@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Python Learning Project</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Expense Tracker</h1>
+            <p class="subtitle">A Python Flask Learning Project</p>
+        </header>
+
+        <main>
+            <section class="add-expense">
+                <h2>Add New Expense</h2>
+                <form action="/api/expenses" method="POST" class="expense-form">
+                    <div class="form-group">
+                        <label for="amount">Amount ($)</label>
+                        <input type="number" id="amount" name="amount" step="0.01" min="0.01" required placeholder="0.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" name="description" required placeholder="What did you spend on?">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Add Expense</button>
+                </form>
+            </section>
+
+            <section class="summary">
+                <h2>Spending Summary</h2>
+                <div class="summary-cards">
+                    <div class="card total-card">
+                        <h3>Total Spending</h3>
+                        <p class="amount">${{ "%.2f"|format(total) }}</p>
+                    </div>
+                    
+                    {% if spending_by_category %}
+                    <div class="card categories-card">
+                        <h3>By Category</h3>
+                        <ul class="category-list">
+                            {% for cat, amount in spending_by_category.items() %}
+                            <li>
+                                <span class="category-name">{{ cat }}</span>
+                                <span class="category-amount">${{ "%.2f"|format(amount) }}</span>
+                                {% if total > 0 %}
+                                <span class="category-percent">({{ "%.1f"|format((amount / total) * 100) }}%)</span>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="expenses-list">
+                <h2>All Expenses</h2>
+                
+                {% if expenses %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ expense.description }}</td>
+                                <td><span class="category-badge">{{ expense.category.value }}</span></td>
+                                <td class="amount-cell">${{ "%.2f"|format(expense.amount) }}</td>
+                                <td>
+                                    <form action="/delete/{{ expense.id }}" method="POST" class="delete-form" onsubmit="return confirm('Delete this expense?');">
+                                        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="no-expenses">No expenses recorded yet. Add your first expense above!</p>
+                {% endif %}
+            </section>
+        </main>
+
+        <footer>
+            <div class="learning-note">
+                <h3>Learning Concepts in This Project</h3>
+                <ul>
+                    <li><strong>Flask Routes</strong> - URL mapping with @app.route decorators</li>
+                    <li><strong>Jinja2 Templates</strong> - Dynamic HTML with {{ "{{ }}" }} and {{ "{% %}" }}</li>
+                    <li><strong>REST API</strong> - JSON endpoints for CRUD operations</li>
+                    <li><strong>Form Handling</strong> - Processing POST requests from forms</li>
+                    <li><strong>HTTP Methods</strong> - GET, POST, DELETE for different actions</li>
+                </ul>
+            </div>
+            <p class="copyright">Expense Tracker - A Python Learning Project</p>
+        </footer>
+    </div>
+
+    <script>
+        document.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (!confirm('Delete this expense?')) return;
+                
+                const action = this.action;
+                const expenseId = action.split('/delete/')[1];
+                
+                try {
+                    const response = await fetch(`/api/expenses/${expenseId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        this.closest('tr').remove();
+                        location.reload();
+                    }
+                } catch (error) {
+                    this.submit();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
