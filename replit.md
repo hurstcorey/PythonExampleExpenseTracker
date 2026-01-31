@@ -80,6 +80,7 @@ python main.py
 | GET | `/api/expenses` | Get all expenses (JSON) |
 | POST | `/api/expenses` | Add new expense |
 | GET | `/api/expenses/<id>` | Get single expense |
+| PUT/PATCH | `/api/expenses/<id>` | Update expense |
 | DELETE | `/api/expenses/<id>` | Delete expense |
 | GET | `/api/expenses/category/<cat>` | Filter by category |
 | GET | `/api/expenses/search?q=term` | Search expenses |

@@ -155,6 +155,56 @@ def api_delete_expense(expense_id: str):
         return jsonify({"error": "Expense not found"}), 404
 
 
+@app.route("/api/expenses/<expense_id>", methods=["PUT", "PATCH"])
+def api_update_expense(expense_id: str):
+    """
+    API Endpoint: Update an existing expense.
+    
+    LEARNING: PUT typically replaces the entire resource, while PATCH
+    does a partial update. We support both for flexibility, treating
+    them the same way (partial updates).
+    
+    Expected JSON body (all fields optional):
+        {
+            "amount": 30.00,
+            "description": "Updated description",
+            "category": "Food"
+        }
+    
+    Args:
+        expense_id: The unique identifier for the expense to update
+        
+    Returns:
+        JSON object of the updated expense, or 404 if not found
+    """
+    try:
+        data = request.json or {}
+        
+        amount = data.get("amount")
+        if amount is not None:
+            amount = float(amount)
+        
+        description = data.get("description")
+        
+        category = None
+        category_str = data.get("category")
+        if category_str:
+            try:
+                category = Category(category_str)
+            except ValueError:
+                return jsonify({"error": f"Invalid category: {category_str}"}), 400
+        
+        expense = manager.update_expense(expense_id, amount, description, category)
+        
+        if expense:
+            return jsonify(expense.to_dict())
+        else:
+            return jsonify({"error": "Expense not found"}), 404
+            
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
 @app.route("/delete/<expense_id>", methods=["POST"])
 def delete_expense_form(expense_id: str):
     """

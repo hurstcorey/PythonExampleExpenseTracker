@@ -129,6 +129,46 @@ class ExpenseManager:
             return True
         return False
     
+    def update_expense(self, expense_id: str, amount: Optional[float] = None,
+                       description: Optional[str] = None,
+                       category: Optional[Category] = None) -> Optional[Expense]:
+        """
+        Update an existing expense.
+        
+        LEARNING: Optional parameters allow partial updates. We only
+        modify fields that are provided (not None). This is a common
+        pattern for PATCH-style updates in REST APIs.
+        
+        Args:
+            expense_id: The ID of the expense to update
+            amount: New amount (optional)
+            description: New description (optional)
+            category: New category (optional)
+            
+        Returns:
+            Updated Expense if found, None otherwise
+        """
+        expense = self.get_expense_by_id(expense_id)
+        
+        if expense is None:
+            return None
+        
+        if amount is not None:
+            if amount <= 0:
+                raise ValueError("Amount must be positive")
+            expense.amount = amount
+        
+        if description is not None:
+            if not description.strip():
+                raise ValueError("Description cannot be empty")
+            expense.description = description.strip()
+        
+        if category is not None:
+            expense.category = category
+        
+        self._save()
+        return expense
+    
     def get_expenses_by_category(self, category: Category) -> List[Expense]:
         """
         Filter expenses by category.
