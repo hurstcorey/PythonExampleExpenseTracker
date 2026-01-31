@@ -68,21 +68,39 @@ section h2 {
 }
 
 .expense-form {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 16px;
-}
-
-@media (min-width: 600px) {
-    .expense-form {
-        grid-template-columns: repeat(3, 1fr) auto;
-        align-items: end;
-    }
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    width: 100%;
+}
+
+.expense-form .btn {
+    width: 100%;
+    min-height: 44px;
+}
+
+@media (min-width: 768px) {
+    .expense-form {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    
+    .form-group {
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .expense-form .btn {
+        width: auto;
+        flex-shrink: 0;
+    }
 }
 
 .form-group label {
@@ -93,11 +111,15 @@ section h2 {
 
 .form-group input,
 .form-group select {
+    width: 100%;
+    min-height: 44px;
     padding: 10px 14px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     font-size: 1rem;
     transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .form-group input:focus,
